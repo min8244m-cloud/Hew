@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Font Studio">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Premium Font Studio</title>
+<style>
+:root{
+  --primary:#4f46e5; --primary-2:#7c3aed; --primary-soft:#eef2ff;
+  --bg:#f4f6fb; --card:#ffffff; --card-2:#f8fafc;
+  --text:#0f172a; --sub:#64748b; --border:#e2e8f0;
+  --success:#10b981; --danger:#ef4444; --warn:#f59e0b;
+  --shadow:0 4px 14px rgba(15,23,42,.07);
+  --topbar:#ffffffee;
+}
+[data-theme="dark"]{
+  --primary:#818cf8; --primary-2:#a78bfa; --primary-soft:#1e1b4b;
+  --bg:#0b1020; --card:#131a2e; --card-2:#18213a;
+  --text:#e8ecf8; --sub:#94a3c0; --border:#26304d;
+  --shadow:0 4px 18px rgba(0,0,0,.45);
+  --topbar:#0f1630ee;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',system-ui,-apple-system,'Noto Sans Myanmar','Myanmar Text',sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);min-height:100vh;transition:background .25s,color .25s;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;cursor:pointer;color:inherit}
+textarea{font-family:inherit}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--topbar);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:var(--card);display:grid;place-items:center;font-size:20px;transition:.2s;flex-shrink:0}
+.icon-btn:hover{border-color:var(--primary);color:var(--primary)}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.3px;background:linear-gradient(90deg,var(--primary),var(--primary-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-spacer{flex:1}
+.count-pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;max-width:1150px;margin:12px auto 0;padding:0 16px}
+.tab{flex:1;padding:12px 8px;border-radius:14px;border:1px solid var(--border);background:var(--card);font-weight:800;font-size:14.5px;transition:.2s}
+.tab.on{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(79,70,229,.3)}
+
+/* Drawer */
+.overlay{position:fixed;inset:0;background:rgba(2,6,23,.55);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+.overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:86vw;background:var(--card);z-index:50;transform:translateX(-102%);transition:transform .28s ease;display:flex;flex-direction:column;box-shadow:var(--shadow);border-right:1px solid var(--border);overflow-y:auto}
+.drawer.open{transform:none}
+.drawer-head{padding:24px 18px;padding-top:calc(24px + env(safe-area-inset-top));background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff}
+.drawer-head h2{font-size:20px;font-weight:800}
+.drawer-head p{font-size:12px;opacity:.85;margin-top:4px}
+.menu{padding:10px;display:flex;flex-direction:column;gap:3px}
+.menu button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:none;background:transparent;border-radius:12px;text-align:left;font-size:14.5px;font-weight:600;transition:.15s}
+.menu button:hover{background:var(--primary-soft);color:var(--primary)}
+.menu .sep{height:1px;background:var(--border);margin:6px 4px}
+.menu .danger:hover{background:#fee2e2;color:var(--danger)}
+[data-theme="dark"] .menu .danger:hover{background:#3b1219}
+.menu .ico{font-size:19px;width:24px;text-align:center}
+.storage-box{margin:8px 14px 16px;padding:12px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);font-size:12.5px;color:var(--sub);line-height:1.6}
+.storage-box b{color:var(--text)}
+
+/* Layout */
+.container{max-width:1150px;margin:0 auto;padding:16px}
+.hero{text-align:center;padding:4px 6px 16px}
+.hero h1{font-size:25px;font-weight:800;letter-spacing:-.5px}
+.hero p{color:var(--sub);font-size:13.5px;line-height:1.75;margin-top:8px;max-width:720px;margin-inline:auto}
+.app{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:860px){.app{grid-template-columns:340px 1fr;align-items:start}}
+.view{display:none}.view.on{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:18px}
+.upload-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:none;padding:15px;border-radius:14px;color:#fff;font-weight:700;font-size:15px;background:linear-gradient(135deg,var(--primary),var(--primary-2));box-shadow:0 6px 18px rgba(79,70,229,.3);transition:.2s;margin-bottom:18px}
+.upload-btn:hover{transform:translateY(-1px)}
+.list-title{font-size:12px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.search,.field{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);outline:none;font-size:14px}
+.search{margin-bottom:12px}
+.field{font-size:15px;padding:12px 14px}
+.search:focus,.field:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(129,140,248,.2)}
+select.field{appearance:auto}
+.font-list{list-style:none;max-height:440px;overflow-y:auto;padding-right:2px}
+.font-list::-webkit-scrollbar{width:5px}.font-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+.font-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card-2);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.font-item:hover{border-color:var(--primary)}
+.font-item.active{border-color:var(--primary);background:var(--primary-soft)}
+.fi-sample{width:48px;height:48px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;font-size:19px;flex-shrink:0;overflow:hidden;white-space:nowrap}
+.fi-info{flex:1;min-width:0}
+.fi-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-meta{font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-btns{display:flex;gap:5px}
+.mini{width:32px;height:32px;border:none;border-radius:9px;display:grid;place-items:center;font-size:14px;transition:.15s}
+.mini.dl{background:#d1fae5;color:#047857}.mini.dl:hover{background:var(--success);color:#fff}
+.mini.del{background:#fee2e2;color:#b91c1c}.mini.del:hover{background:var(--danger);color:#fff}
+[data-theme="dark"] .mini.dl{background:#064e3b;color:#6ee7b7}
+[data-theme="dark"] .mini.del{background:#4c1218;color:#fca5a5}
+.empty{text-align:center;color:var(--sub);font-size:13.5px;padding:26px 10px;line-height:1.7}
+
+/* Workspace */
+.no-sel{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 20px;color:var(--sub);font-size:15px;min-height:420px}
+.no-sel .big{font-size:52px;margin-bottom:10px}
+.workspace{display:none}
+.ws-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--border)}
+.ws-head h3{font-size:19px;font-weight:800;flex:1;min-width:140px;word-break:break-word}
+.btn{border:1px solid var(--border);background:var(--card-2);padding:9px 13px;border-radius:11px;font-size:13px;font-weight:600;transition:.15s}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.primary:hover{color:#fff;opacity:.92}
+.btn.grad{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-color:transparent}
+.btn.grad:hover{color:#fff}
+.label{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.chip{border:1px solid var(--border);background:var(--card-2);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.chip:hover,.chip.on{border-color:var(--primary);color:var(--primary)}
+.chip.on{background:var(--primary-soft)}
+.preview{border:1px solid var(--border);border-radius:14px;padding:20px;min-height:130px;word-break:break-word;white-space:pre-wrap;transition:background .2s,color .2s;margin-bottom:16px}
+
+.custom{border:1px solid var(--border);border-radius:14px;background:var(--card-2);padding:14px;margin-bottom:20px}
+.custom-title{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;margin-bottom:12px}
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.ctrl label span{color:var(--primary)}
+input[type=range]{width:100%;accent-color:var(--primary)}
+input[type=color]{width:100%;height:38px;border:1px solid var(--border);border-radius:10px;background:var(--card);padding:3px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:700}
+.seg button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sw{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.sw input{width:18px;height:18px;accent-color:var(--primary)}
+
+.sec-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sec-title{font-size:15px;font-weight:800}
+.glyph-search{max-width:200px;padding:8px 12px;font-size:13px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.cb{background:var(--card);border:1px solid var(--border);border-radius:10px;text-align:center;padding:10px 2px;cursor:pointer;transition:.15s}
+.cb:hover{transform:scale(1.06);border-color:var(--primary)}
+.cg{font-size:24px;margin-bottom:3px;min-height:34px;display:grid;place-items:center}
+.cc{font-size:9px;color:var(--sub);font-family:monospace}
+.more{display:block;margin:14px auto 0}
+
+/* Art studio */
+.art{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:980px){.art{grid-template-columns:minmax(0,1fr) 380px;align-items:start}#art-canvas{max-height:68vh}}
+@media(max-width:979px){.hint{display:none}.stage-bar{margin-top:8px}.stage-bar .btn{padding:9px 6px;font-size:12.5px}}
+.stage{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:6;background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:12px}
+.canvas-wrap{display:grid;place-items:center;background:repeating-conic-gradient(var(--card-2) 0% 25%,var(--card) 0% 50%) 0 0/20px 20px;border-radius:12px;padding:8px;overflow:hidden}
+#art-canvas{display:block;max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:6px;touch-action:none;cursor:grab;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#art-canvas.drag{cursor:grabbing}
+.stage-bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.stage-bar .btn{flex:1;padding:12px}
+.hint{font-size:11.5px;color:var(--sub);text-align:center;margin-top:8px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:16px}
+.grp{border-top:1px dashed var(--border);padding-top:14px}
+.grp:first-child{border-top:none;padding-top:0}
+.grp-t{font-size:13px;font-weight:800;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.6)}
+.modal.show{display:flex}
+@media(min-width:700px){.modal{align-items:center;padding:20px}}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;border:1px solid var(--border);animation:up .25s ease}
+@media(min-width:700px){.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border)}
+.sheet-head h3{font-size:17px;font-weight:800}
+.sheet-body{padding:16px 18px;overflow-y:auto;flex:1;font-size:14px;line-height:1.8}
+.sheet-body ol,.sheet-body ul{padding-left:20px}
+.sheet-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;gap:10px}
+.sheet-foot .btn{flex:1;padding:13px}
+.pick-zone{border:2px dashed var(--border);border-radius:16px;padding:26px 14px;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.7;background:var(--card-2)}
+.pick-zone .big{font-size:40px}
+.stage-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;margin-top:8px;background:var(--card-2)}
+.stage-item input{width:20px;height:20px;accent-color:var(--primary);flex-shrink:0}
+.stage-item.bad{opacity:.65}
+.st-sample{width:48px;height:48px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;font-size:19px;flex-shrink:0;white-space:nowrap;overflow:hidden}
+.st-info{flex:1;min-width:0}
+.st-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-meta{font-size:11.5px;color:var(--sub)}
+.tag-ok{color:var(--success)}.tag-bad{color:var(--danger)}.tag-dup{color:var(--warn)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;transition:.25s;z-index:80;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Menu">☰</button>
+  <div class="brand">Font Studio</div>
+  <div class="top-spacer"></div>
+  <span class="count-pill" id="count-pill">0 fonts</span>
+  <button class="icon-btn" id="theme-btn" aria-label="Theme">🌙</button>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><h2>Premium Font Studio</h2><p>Fonts · Text Art · Offline</p></div>
+  <div class="menu">
+    <button id="m-fonts"><span class="ico">🔤</span> ဖောင့်များ စာရင်း</button>
+    <button id="m-art"><span class="ico">🎨</span> စာလှ ဖန်တီးမည်</button>
+    <button id="m-upload"><span class="ico">➕</span> Font အသစ်တင်မည်</button>
+    <div class="sep"></div>
+    <button id="m-install"><span class="ico">📲</span> ဖုန်းထဲ Install လုပ်မည်</button>
+    <button id="m-theme"><span class="ico">🌓</span> <span id="m-theme-text">Dark Mode ဖွင့်မည်</span></button>
+    <div class="sep"></div>
+    <button id="m-backup"><span class="ico">💾</span> Backup ယူမည် (ဖောင့်အားလုံး)</button>
+    <button id="m-restore"><span class="ico">📥</span> Backup ပြန်ထည့်မည်</button>
+    <button id="m-reset"><span class="ico">♻️</span> ပြင်ဆင်ချက်များ Reset</button>
+    <button id="m-clear" class="danger"><span class="ico">🗑️</span> ဖောင့်အားလုံး ဖျက်မည်</button>
+  </div>
+  <div class="storage-box" id="storage-box">စစ်ဆေးနေသည်...</div>
+</aside>
+
+<div class="tabs">
+  <button class="tab on" id="tab-fonts">🔤 ဖောင့်များ</button>
+  <button class="tab" id="tab-art">🎨 စာလှ ဖန်တီး</button>
+</div>
+
+<div class="container">
+
+<!-- ================= FONTS VIEW ================= -->
+<div class="view on" id="view-fonts">
+  <div class="hero">
+    <h1>Premium Font Studio</h1>
+    <p>ကိုယ်နှစ်သက်သော Font များကို သိမ်းထားပြီး Preview ကြည့်နိုင်ပါသည်။ ပြီးလျှင် “စာလှ ဖန်တီး” တွင် ထိုဖောင့်ဖြင့် Neon / Glow စာလုံးလှများ ပုံထုတ်နိုင်ပါသည်။</p>
+  </div>
+  <div class="app">
+    <div class="card">
+      <button class="upload-btn" id="upload-open">➕ Font အသစ်တင်မည်</button>
+      <div class="list-title">တင်ထားသော ဖောင့်များ စာရင်း</div>
+      <input class="search" id="font-search" type="search" placeholder="🔍 ဖောင့်အမည်ဖြင့် ရှာမည်...">
+      <ul class="font-list" id="font-list"></ul>
+    </div>
+
+    <div class="card" id="main-card">
+      <div class="no-sel" id="no-sel"><div class="big">✨</div><p>စာရင်းမှ Font ကိုနှိပ်၍ စမ်းသပ်ပါ သို့မဟုတ် Font အသစ်တင်ပါ။</p></div>
+
+      <div class="workspace" id="workspace">
+        <div class="ws-head">
+          <h3 id="ws-name">-</h3>
+          <button class="btn" id="rename-btn">✏️ အမည်ပြင်</button>
+          <button class="btn" id="ws-dl">⬇️ Download</button>
+          <button class="btn grad" id="ws-art">🎨 စာလှလုပ်မည်</button>
+        </div>
+
+        <label class="label">မိမိစိတ်ကြိုက် စာသားရိုက်၍ စမ်းသပ်ရန်</label>
+        <textarea class="field" id="test-text" rows="2" style="resize:vertical"></textarea>
+        <div class="chips">
+          <button class="chip" data-s="လူတွေဟာတဖြည်းဖြည်းချင်း ပြောင်းလဲတတ်ကြပါတယ်,ဒါကိုလက်ခံပြီးသင့်နှလုံးသားကိုကာကွယ်ပါ">မြန်မာ စာကြောင်း</button>
+          <button class="chip" data-s="မင်္ဂလာပါ။ ကျွန်တော်/ကျွန်မ နာမည်က မောင်မောင် ဖြစ်ပါတယ်။">နှုတ်ဆက်စာ</button>
+          <button class="chip" data-s="The quick brown fox jumps over the lazy dog">English</button>
+          <button class="chip" data-s="ကခဂဃင စဆဇဈည ၀၁၂၃၄၅၆၇၈၉ 0123456789">အက္ခရာ/ဂဏန်း</button>
+        </div>
+        <div class="preview" id="preview"></div>
+
+        <div class="custom">
+          <div class="custom-title"><span>🎨 စိတ်ကြိုက်ပြင်ဆင်ရန်</span><button class="btn" id="reset-custom">Reset</button></div>
+          <div class="ctrl-grid">
+            <div class="ctrl"><label>စာလုံးအရွယ်အစား <span id="v-size"></span></label><input type="range" id="c-size" min="12" max="120" step="1"></div>
+            <div class="ctrl"><label>စာကြောင်းအကွာ <span id="v-lh"></span></label><input type="range" id="c-lh" min="1" max="3" step="0.05"></div>
+            <div class="ctrl"><label>စာလုံးအကွာ <span id="v-ls"></span></label><input type="range" id="c-ls" min="-5" max="20" step="0.5"></div>
+            <div class="ctrl"><label>စာလုံးအထူ</label><div class="seg" id="c-weight"><button data-v="400">Normal</button><button data-v="700">Bold</button></div></div>
+            <div class="ctrl"><label>စာလုံးပုံစံ</label><div class="seg" id="c-style"><button data-v="normal">Normal</button><button data-v="italic">Italic</button></div></div>
+            <div class="ctrl"><label>နေရာချထားမှု</label><div class="seg" id="c-align"><button data-v="left">⬅</button><button data-v="center">⬌</button><button data-v="right">➡</button></div></div>
+            <div class="ctrl"><label>စာလုံးအရောင်</label><input type="color" id="c-color"></div>
+            <div class="ctrl"><label>နောက်ခံအရောင်</label><input type="color" id="c-bg"></div>
+            <div class="ctrl"><label>အလှဆင်ရန်</label><div class="seg" id="c-deco"><button data-v="none">မရှိ</button><button data-v="underline">အောက်မျဉ်း</button><button data-v="line-through">ဖြတ်မျဉ်း</button></div></div>
+          </div>
+        </div>
+
+        <div class="sec-row">
+          <div class="sec-title">စာလုံးများ (Glyphs) <span id="glyph-count" style="color:var(--sub);font-weight:600;font-size:12px"></span></div>
+          <input class="search glyph-search" id="glyph-search" placeholder="စာလုံးရှာ / U+1000">
+        </div>
+        <div class="grid" id="grid"></div>
+        <button class="btn more" id="more-btn" style="display:none">နောက်ထပ်ပြမည်</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ART VIEW ================= -->
+<div class="view" id="view-art">
+  <div class="art">
+    <div class="stage">
+      <div class="canvas-wrap"><canvas id="art-canvas"></canvas></div>
+      <div class="hint">👆 စာကို ပုံပေါ်မှာ ဆွဲ၍ နေရာရွှေ့နိုင်ပါသည်</div>
+      <div class="stage-bar">
+        <button class="btn grad" id="a-dl">⬇️ PNG သိမ်းမည်</button>
+        <button class="btn" id="a-share">📤 Share</button>
+        <button class="btn" id="a-center">🎯 အလယ်ပြန်ထား</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="grp">
+        <div class="grp-t">✍️ စာသား</div>
+        <div class="stack">
+          <textarea class="field" id="a-text" rows="4" placeholder="စာသားရိုက်ပါ (စာကြောင်းခွဲလို့ရသည်)"></textarea>
+          <input class="field" id="a-credit" placeholder="စာရေးသူ / Credit (ညာအောက်ထောင့်)">
+          <div><label class="label">ဖောင့်</label><select class="field" id="a-font"></select></div>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-t">✨ Style အသင့်</div>
+        <div class="chips" id="a-presets" style="margin:0"></div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-t">🔠 စာလုံး</div>
+        <div class="stack">
+          <div class="ctrl"><label>အရွယ်အစား <span id="av-fsize"></span></label><input type="range" id="a-fsize" min="20" max="320" step="1"></div>
+          <div class="ctrl"><label>စာကြောင်းအကွာ <span id="av-lh"></span></label><input type="range" id="a-lh" min="0.9" max="3" step="0.05"></div>
+          <div class="ctrl"><label>စာလုံးအကွာ <span id="av-ls"></span></label><input type="range" id="a-ls" min="-5" max="40" step="0.5"></div>
+          <div class="ctrl"><label>နေရာချထားမှု</label><div class="seg" id="a-align"><button data-v="left">⬅</button><button data-v="center">⬌</button><button data-v="right">➡</button></div></div>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-t">🎨 အရောင် / Effect</div>
+        <div class="stack">
+          <div class="two">
+            <label class="sw"><input type="checkbox" id="a-fillOn"> အတွင်းဖြည့်</label>
+            <label class="sw"><input type="checkbox" id="a-grad"> Gradient</label>
+          </div>
+          <div class="two">
+            <div class="ctrl"><label>ဖြည့်အရောင်</label><input type="color" id="a-fill"></div>
+            <div class="ctrl"><label>Gradient ဒုတိယ</label><input type="color" id="a-fill2"></div>
+          </div>
+          <div class="two">
+            <div class="ctrl"><label>ဘောင်အရောင်</label><input type="color" id="a-strokeColor"></div>
+            <div class="ctrl"><label>Glow အရောင်</label><input type="color" id="a-glowColor"></div>
+          </div>
+          <div class="ctrl"><label>ဘောင်အထူ (Outline) <span id="av-strokeW"></span></label><input type="range" id="a-strokeW" min="0" max="16" step="0.5"></div>
+          <div class="ctrl"><label>အလင်းဝင်းမှု (Glow) <span id="av-glow"></span></label><input type="range" id="a-glow" min="0" max="100" step="1"></div>
+          <div class="ctrl"><label>အရိပ် (Shadow) <span id="av-shadow"></span></label><input type="range" id="a-shadow" min="0" max="30" step="1"></div>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-t">🖼️ နောက်ခံ</div>
+        <div class="stack">
+          <div class="seg" id="a-bgType"><button data-v="color">အရောင်</button><button data-v="gradient">Gradient</button><button data-v="image">ဓာတ်ပုံ</button></div>
+          <div class="two">
+            <div class="ctrl"><label>အရောင် ၁</label><input type="color" id="a-bg1"></div>
+            <div class="ctrl"><label>အရောင် ၂</label><input type="color" id="a-bg2"></div>
+          </div>
+          <div style="display:flex;gap:8px"><button class="btn" id="a-pickimg" style="flex:1">📷 ဓာတ်ပုံရွေးမည်</button><button class="btn" id="a-rmimg">✕</button></div>
+          <div class="ctrl"><label>ဓာတ်ပုံ မှောင်စေရန် <span id="av-dim"></span></label><input type="range" id="a-dim" min="0" max="0.9" step="0.05"></div>
+          <div><label class="label">ပုံအရွယ်အစား</label>
+            <select class="field" id="a-canvas">
+              <option value="4:5">4:5 · Facebook/Instagram (1080×1350)</option>
+              <option value="1:1">1:1 · Square (1080×1080)</option>
+              <option value="9:16">9:16 · Story/TikTok (1080×1920)</option>
+              <option value="16:9">16:9 · Cover/Video (1920×1080)</option>
+            </select></div>
+        </div>
+      </div>
+
+      <button class="btn" id="a-reset">♻️ Reset</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- Upload modal -->
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="sheet-head"><h3>📱 ဖုန်းထဲက Font ရွေးမည်</h3><button class="icon-btn" id="modal-x" style="width:36px;height:36px;font-size:16px">✕</button></div>
+    <div class="sheet-body">
+      <div class="pick-zone" id="pick-zone">
+        <div class="big">📂</div>
+        <p>အောက်ကခလုတ်ကိုနှိပ်ပြီး ဖုန်းထဲက <b>.ttf / .otf / .woff</b> ဖိုင်များကို ရွေးပါ။<br>တစ်ခါတည်း အများကြီး ရွေးနိုင်ပါသည်။</p>
+        <button class="btn primary" id="pick-btn" style="margin-top:14px;padding:12px 20px">ဖုန်းထဲက ဖိုင်ရွေးမည်</button>
+      </div>
+      <div id="stage-list"></div>
+    </div>
+    <div class="sheet-foot" id="stage-foot" style="display:none">
+      <button class="btn" id="stage-more">+ ထပ်ရွေးမည်</button>
+      <button class="btn primary" id="stage-save">💾 သိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<!-- Info modal -->
+<div class="modal" id="info">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="info-title"></h3><button class="icon-btn" id="info-x" style="width:36px;height:36px;font-size:16px">✕</button></div>
+    <div class="sheet-body" id="info-body"></div>
+  </div>
+</div>
+
+<input type="file" id="file-input" multiple style="display:none">
+<input type="file" id="img-input" accept="image/*" style="display:none">
+<input type="file" id="restore-input" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtSize = b => b > 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(b/1024))+' KB';
+const lsGet = (k,d) => { try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2600); }
+function showInfo(title, html){ $('#info-title').textContent=title; $('#info-body').innerHTML=html; $('#info').classList.add('show'); }
+$('#info-x').onclick = () => $('#info').classList.remove('show');
+$('#info').onclick = e => { if(e.target.id==='info') $('#info').classList.remove('show'); };
+
+/* ================= Font file parser (no external library) ================= */
+function parseFontMeta(buf){
+  const res = {valid:false, name:null, codes:null, compressed:false};
+  try{
+    const dv = new DataView(buf);
+    if(dv.byteLength < 12) return res;
+    let tag = dv.getUint32(0);
+    if(tag === 0x774F4646 || tag === 0x774F4632){ res.valid = true; res.compressed = true; return res; } // wOFF / wOF2
+    let base = 0;
+    if(tag === 0x74746366){ base = dv.getUint32(12); tag = dv.getUint32(base); } // ttcf
+    if(![0x00010000,0x4F54544F,0x74727565,0x74797031].includes(tag)) return res;
+    res.valid = true;
+    const n = dv.getUint16(base+4);
+    const tables = {};
+    for(let i=0;i<n;i++){
+      const o = base+12+i*16;
+      const t = String.fromCharCode(dv.getUint8(o),dv.getUint8(o+1),dv.getUint8(o+2),dv.getUint8(o+3));
+      tables[t] = {off:dv.getUint32(o+8), len:dv.getUint32(o+12)};
+    }
+    try{ if(tables.name) res.name = readName(dv, tables.name.off); }catch(e){}
+    try{ if(tables.cmap) res.codes = readCmap(dv, tables.cmap.off); }catch(e){}
+  }catch(e){}
+  return res;
+}
+function readName(dv, off){
+  const count = dv.getUint16(off+2), strOff = off+dv.getUint16(off+4);
+  let best=null, bestScore=-1;
+  for(let i=0;i<count;i++){
+    const r = off+6+i*12;
+    const plat=dv.getUint16(r), lang=dv.getUint16(r+4), nid=dv.getUint16(r+6), len=dv.getUint16(r+8), so=dv.getUint16(r+10);
+    if(nid!==1 && nid!==16) continue;
+    let score = (nid===16?1:0) + (plat===3?4:0) + (plat===3&&lang===0x409?2:0) + (plat===1?1:0);
+    if(score<=bestScore) continue;
+    let s='';
+    if(plat===3||plat===0){ for(let k=0;k<len;k+=2) s+=String.fromCharCode(dv.getUint16(strOff+so+k)); }
+    else if(plat===1){ for(let k=0;k<len;k++) s+=String.fromCharCode(dv.getUint8(strOff+so+k)); }
+    else continue;
+    if(s.trim()){ best=s.trim(); bestScore=score; }
+  }
+  return best;
+}
+function readCmap(dv, off){
+  const nt = dv.getUint16(off+2);
+  const set = new Set();
+  const done = new Set();
+  for(let i=0;i<nt;i++){
+    const plat=dv.getUint16(off+4+i*8), enc=dv.getUint16(off+6+i*8), so=dv.getUint32(off+8+i*8);
+    if(!(plat===0 || (plat===3 && (enc===1||enc===10)))) continue;
+    if(done.has(so)) continue; done.add(so);
+    const st = off+so, fmt = dv.getUint16(st);
+    if(fmt===4){
+      const segX2 = dv.getUint16(st+6), seg = segX2/2;
+      const endO=st+14, startO=st+16+segX2, deltaO=st+16+2*segX2, rangeO=st+16+3*segX2;
+      for(let s=0;s<seg;s++){
+        const end=dv.getUint16(endO+s*2), start=dv.getUint16(startO+s*2), delta=dv.getInt16(deltaO+s*2), ro=dv.getUint16(rangeO+s*2);
+        for(let c=start;c<=end && c<0xFFFF;c++){
+          let g;
+          if(ro===0) g=(c+delta)&0xFFFF;
+          else { const a=rangeO+s*2+ro+(c-start)*2; if(a+2>dv.byteLength) continue; g=dv.getUint16(a); if(g) g=(g+delta)&0xFFFF; }
+          if(g) set.add(c);
+        }
+      }
+    } else if(fmt===12){
+      const ng = dv.getUint32(st+12);
+      for(let g=0;g<ng;g++){
+        const o=st+16+g*12, s=dv.getUint32(o), e=dv.getUint32(o+4);
+        for(let c=s;c<=e && c<=0x10FFFF && c-s<70000;c++) set.add(c);
+      }
+    }
+  }
+  return [...set].filter(u=>u>32 && !(u>=0x7F&&u<=0x9F)).sort((a,b)=>a-b);
+}
+
+/* ================= Theme ================= */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  try{ localStorage.setItem('fs_theme', t); }catch(e){}
+  $('#theme-btn').textContent = t==='dark' ? '☀️' : '🌙';
+  $('#m-theme-text').textContent = t==='dark' ? 'Light Mode ဖွင့်မည်' : 'Dark Mode ဖွင့်မည်';
+  document.querySelector('meta[name=theme-color]').content = t==='dark' ? '#0f1630' : '#4f46e5';
+}
+const toggleTheme = () => applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+let savedTheme=null; try{ savedTheme=localStorage.getItem('fs_theme'); }catch(e){}
+applyTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light'));
+$('#theme-btn').onclick = toggleTheme;
+$('#m-theme').onclick = toggleTheme;
+
+/* ================= Drawer & tabs ================= */
+const drawer=$('#drawer'), overlay=$('#overlay');
+function openDrawer(){ drawer.classList.add('open'); overlay.classList.add('show'); updateStorageInfo(); }
+function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('show'); }
+$('#menu-btn').onclick = openDrawer; overlay.onclick = closeDrawer;
+function showView(v){
+  $('#view-fonts').classList.toggle('on', v==='fonts');
+  $('#view-art').classList.toggle('on', v==='art');
+  $('#tab-fonts').classList.toggle('on', v==='fonts');
+  $('#tab-art').classList.toggle('on', v==='art');
+  if(v==='art'){ fillFontSelect(); syncArtControls(); renderArt(); }
+  window.scrollTo({top:0});
+}
+$('#tab-fonts').onclick = () => showView('fonts');
+$('#tab-art').onclick = () => showView('art');
+$('#m-fonts').onclick = () => { closeDrawer(); showView('fonts'); };
+$('#m-art').onclick = () => { closeDrawer(); showView('art'); };
+$('#m-upload').onclick = () => { closeDrawer(); showView('fonts'); openModal(); };
+$('#m-reset').onclick = () => { closeDrawer(); resetCustom(); resetArt(); toast('Reset လုပ်ပြီးပါပြီ'); };
+
+async function updateStorageInfo(){
+  let html = `ဖောင့် <b>${fonts.size}</b> ခု သိမ်းထားသည်`;
+  try{
+    if(navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); html += `<br>အသုံးပြုထား: <b>${fmtSize(e.usage||0)}</b>`; }
+    if(navigator.storage && navigator.storage.persisted){ const ok = await navigator.storage.persisted(); html += `<br>အပြီးသိမ်းမှု: <b>${ok?'✅ ကာကွယ်ထားသည်':'⚠️ ပုံမှန် (Backup ယူထားပါ)'}</b>`; }
+  }catch(e){}
+  if(!dbOK) html += `<br><b style="color:var(--danger)">⚠️ သိမ်းဆည်းမှု မရပါ</b>`;
+  $('#storage-box').innerHTML = html;
+}
+
+/* ================= IndexedDB ================= */
+let db=null, dbOK=false; const STORE='fonts';
+const p = r => new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const store = mode => db.transaction(STORE,mode).objectStore(STORE);
+function txDone(tx){ return new Promise((res,rej)=>{ tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error||new Error('abort')); }); }
+function openDB(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB) return rej(new Error('no indexedDB'));
+    const rq = indexedDB.open('FontStudioDB',1);
+    rq.onupgradeneeded = e => { const d=e.target.result; if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true}); };
+    rq.onsuccess = e => res(e.target.result);
+    rq.onerror = () => rej(rq.error);
+    rq.onblocked = () => rej(new Error('blocked'));
+  });
+}
+async function requestPersist(){ try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){} }
+
+/* ================= State ================= */
+const fonts = new Map(), faces = new Map(), glyphCache = new Map();
+let currentId = null;
+const famOf = id => 'CF_'+id;
+const displayName = r => r.customName || r.name;
+async function registerFace(rec){
+  if(faces.has(rec.id)) return true;
+  try{ const ff = new FontFace(famOf(rec.id), rec.buffer.slice(0)); await ff.load(); document.fonts.add(ff); faces.set(rec.id, ff); return true; }
+  catch(e){ console.warn('face fail', rec.name, e); return false; }
+}
+async function loadAll(){
+  if(!db) return;
+  const all = await p(store('readonly').getAll());
+  fonts.clear(); all.forEach(r=>fonts.set(r.id,r));
+  renderList();
+  await Promise.allSettled(all.map(registerFace));
+  renderList(); fillFontSelect();
+  if($('#view-art').classList.contains('on')) renderArt();
+}
+
+/* ================= Font list ================= */
+const SAMPLE = 'Aa ကခ';
+function renderList(){
+  const q = $('#font-search').value.trim().toLowerCase();
+  const ul = $('#font-list'); ul.innerHTML='';
+  $('#count-pill').textContent = fonts.size + ' fonts';
+  const items = [...fonts.values()].filter(r => !q || displayName(r).toLowerCase().includes(q) || r.fileName.toLowerCase().includes(q));
+  if(!items.length){
+    ul.innerHTML = `<div class="empty">${fonts.size ? 'ရှာတွေ့ခြင်းမရှိပါ' : '📭 ဖောင့်မရှိသေးပါ။<br>အပေါ်က “Font အသစ်တင်မည်” ကိုနှိပ်ပါ။'}</div>`;
+    return;
+  }
+  items.forEach(r=>{
+    const li=document.createElement('li');
+    li.className='font-item'+(r.id===currentId?' active':'');
+    li.innerHTML = `
+      <div class="fi-sample" style="font-family:'${famOf(r.id)}'">${SAMPLE}</div>
+      <div class="fi-info"><div class="fi-name">${esc(displayName(r))}</div><div class="fi-meta">${esc(r.fileName)} · ${fmtSize(r.buffer.byteLength)}</div></div>
+      <div class="fi-btns"><button class="mini dl" title="Download">⬇️</button><button class="mini del" title="Delete">🗑️</button></div>`;
+    li.onclick = () => selectFont(r.id);
+    li.querySelector('.dl').onclick = e => { e.stopPropagation(); downloadFont(r.id); };
+    li.querySelector('.del').onclick = e => { e.stopPropagation(); deleteFont(r.id); };
+    ul.appendChild(li);
+  });
+}
+$('#font-search').oninput = renderList;
+
+/* ================= Preview customization ================= */
+const DEFAULTS = {size:36,lh:1.6,ls:0,weight:'400',style:'normal',align:'left',deco:'none',color:null,bg:null,text:'လူတွေဟာတဖြည်းဖြည်းချင်း ပြောင်းလဲတတ်ကြပါတယ်,ဒါကိုလက်ခံပြီးသင့်နှလုံးသားကိုကာကွယ်ပါ'};
+let S = Object.assign({}, DEFAULTS, lsGet('fs_custom',{}));
+const saveS = () => lsSet('fs_custom', S);
+const isDark = () => document.documentElement.getAttribute('data-theme')==='dark';
+const defColor = () => isDark() ? '#e8ecf8' : '#000000';
+const defBg = () => isDark() ? '#18213a' : '#fafafa';
+function applyPreview(){
+  const pv=$('#preview');
+  pv.style.fontFamily = currentId ? `'${famOf(currentId)}', sans-serif` : '';
+  Object.assign(pv.style,{fontSize:S.size+'px',lineHeight:S.lh,letterSpacing:S.ls+'px',fontWeight:S.weight,fontStyle:S.style,textAlign:S.align,textDecoration:S.deco,color:S.color||defColor(),background:S.bg||defBg()});
+  pv.textContent = S.text;
+}
+function syncControls(){
+  $('#c-size').value=S.size; $('#v-size').textContent=S.size+'px';
+  $('#c-lh').value=S.lh; $('#v-lh').textContent=S.lh;
+  $('#c-ls').value=S.ls; $('#v-ls').textContent=S.ls+'px';
+  $('#c-color').value=S.color||defColor(); $('#c-bg').value=S.bg||defBg();
+  $('#test-text').value=S.text;
+  [['c-weight','weight'],['c-style','style'],['c-align','align'],['c-deco','deco']].forEach(([id,k])=>{
+    document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on', b.dataset.v===String(S[k])));
+  });
+}
+function resetCustom(){ S=Object.assign({},DEFAULTS); saveS(); syncControls(); applyPreview(); }
+$('#reset-custom').onclick = resetCustom;
+$('#c-size').oninput = e => { S.size=+e.target.value; $('#v-size').textContent=S.size+'px'; saveS(); applyPreview(); };
+$('#c-lh').oninput = e => { S.lh=+e.target.value; $('#v-lh').textContent=S.lh; saveS(); applyPreview(); };
+$('#c-ls').oninput = e => { S.ls=+e.target.value; $('#v-ls').textContent=S.ls+'px'; saveS(); applyPreview(); };
+$('#c-color').oninput = e => { S.color=e.target.value; saveS(); applyPreview(); };
+$('#c-bg').oninput = e => { S.bg=e.target.value; saveS(); applyPreview(); };
+$('#test-text').oninput = e => { S.text=e.target.value; saveS(); applyPreview(); };
+[['c-weight','weight'],['c-style','style'],['c-align','align'],['c-deco','deco']].forEach(([id,k])=>{
+  document.querySelectorAll('#'+id+' button').forEach(b=> b.onclick = () => { S[k]=b.dataset.v; saveS(); syncControls(); applyPreview(); });
+});
+document.querySelectorAll('.chip[data-s]').forEach(c=> c.onclick = () => { S.text=c.dataset.s; saveS(); syncControls(); applyPreview(); });
+new MutationObserver(()=>{ if(!S.color||!S.bg){ syncControls(); applyPreview(); } }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ================= Select + glyph grid ================= */
+const CHUNK = 240; let glyphList = [], glyphShown = 0;
+function showWorkspace(on){ $('#workspace').style.display = on ? 'block':'none'; $('#no-sel').style.display = on ? 'none':'flex'; }
+async function selectFont(id){
+  const rec = fonts.get(id); if(!rec) return;
+  currentId = id; renderList(); showWorkspace(true);
+  $('#ws-name').textContent = displayName(rec);
+  await registerFace(rec);
+  syncControls(); applyPreview();
+  if(!glyphCache.has(id)){
+    const m = parseFontMeta(rec.buffer);
+    glyphCache.set(id, m.codes || []);
+  }
+  $('#glyph-search').value=''; buildGlyphList();
+  if(window.innerWidth<860) $('#main-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function buildGlyphList(){
+  const all = glyphCache.get(currentId)||[];
+  const q = $('#glyph-search').value.trim();
+  if(!q) glyphList = all;
+  else if(/^u\+?[0-9a-f]{2,6}$/i.test(q)){ const hex=q.replace(/^u\+?/i,'').toUpperCase(); glyphList = all.filter(u=>u.toString(16).toUpperCase().includes(hex)); }
+  else { const want=new Set([...q].map(c=>c.codePointAt(0))); glyphList = all.filter(u=>want.has(u)); }
+  $('#glyph-count').textContent = all.length ? `(${glyphList.length})` : '';
+  $('#grid').innerHTML=''; glyphShown=0; renderMoreGlyphs();
+}
+function renderMoreGlyphs(){
+  const grid=$('#grid'), fam=famOf(currentId), frag=document.createDocumentFragment();
+  glyphList.slice(glyphShown, glyphShown+CHUNK).forEach(u=>{
+    const ch=String.fromCodePoint(u);
+    const d=document.createElement('div'); d.className='cb'; d.title='နှိပ်၍ စာသားထဲထည့်မည်';
+    d.innerHTML=`<div class="cg" style="font-family:'${fam}'">${esc(ch)}</div><div class="cc">U+${u.toString(16).toUpperCase()}</div>`;
+    d.onclick=()=>{ S.text+=ch; saveS(); syncControls(); applyPreview(); toast('ထည့်ပြီး: '+ch); };
+    frag.appendChild(d);
+  });
+  grid.appendChild(frag);
+  glyphShown = Math.min(glyphList.length, glyphShown+CHUNK);
+  $('#more-btn').style.display = glyphShown<glyphList.length ? 'block':'none';
+  if(!glyphList.length) grid.innerHTML='<div class="empty" style="grid-column:1/-1">'+(glyphCache.get(currentId)?.length?'စာလုံးမတွေ့ပါ':'ဤဖောင့်ဖိုင်အတွက် စာလုံးစာရင်း မပြနိုင်ပါ')+'</div>';
+}
+$('#more-btn').onclick = renderMoreGlyphs;
+$('#glyph-search').oninput = buildGlyphList;
+
+/* ================= Rename / download / delete ================= */
+$('#rename-btn').onclick = async () => {
+  const rec=fonts.get(currentId); if(!rec) return;
+  const n = prompt('ဖောင့်အမည်အသစ်', displayName(rec)); if(n===null) return;
+  rec.customName = n.trim() || undefined;
+  try{ await p(store('readwrite').put(rec)); }catch(e){ return toast('သိမ်း၍မရပါ'); }
+  $('#ws-name').textContent = displayName(rec); renderList(); fillFontSelect(); toast('အမည်ပြင်ပြီးပါပြီ');
+};
+$('#ws-dl').onclick = () => currentId && downloadFont(currentId);
+$('#ws-art').onclick = () => { A.fontId = currentId; saveA(); showView('art'); };
+function downloadFont(id){
+  const r=fonts.get(id); if(!r) return;
+  const url=URL.createObjectURL(new Blob([r.buffer],{type:'application/octet-stream'}));
+  const a=document.createElement('a'); a.href=url; a.download=r.fileName;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function deleteFont(id){
+  const r=fonts.get(id); if(!r) return;
+  if(!confirm(`“${displayName(r)}” ကို စာရင်းထဲမှ ဖျက်လိုပါသလား?`)) return;
+  await p(store('readwrite').delete(id));
+  const f=faces.get(id); if(f){ document.fonts.delete(f); faces.delete(id); }
+  fonts.delete(id); glyphCache.delete(id);
+  if(A.fontId===id){ A.fontId=null; saveA(); }
+  if(currentId===id){ currentId=null; showWorkspace(false); }
+  renderList(); fillFontSelect(); toast('ဖျက်ပြီးပါပြီ');
+}
+$('#m-clear').onclick = async () => {
+  closeDrawer();
+  if(!fonts.size) return toast('ဖျက်စရာ ဖောင့်မရှိပါ');
+  if(!confirm('သိမ်းထားသော ဖောင့်အားလုံးကို ဖျက်မလား? ပြန်မရနိုင်ပါ။ (Backup ယူထားပြီးလား?)')) return;
+  await p(store('readwrite').clear());
+  faces.forEach(f=>document.fonts.delete(f)); faces.clear(); fonts.clear(); glyphCache.clear();
+  currentId=null; A.fontId=null; saveA(); renderList(); fillFontSelect(); showWorkspace(false); toast('အားလုံး ဖျက်ပြီးပါပြီ');
+};
+
+/* ================= Upload (staged: phone fonts shown separately) ================= */
+let staged = [];
+function openModal(){ $('#modal').classList.add('show'); }
+function closeModal(){ $('#modal').classList.remove('show'); staged.forEach(s=>s.face&&document.fonts.delete(s.face)); staged=[]; renderStage(); }
+$('#upload-open').onclick = openModal; $('#modal-x').onclick = closeModal;
+$('#modal').onclick = e => { if(e.target.id==='modal') closeModal(); };
+$('#pick-btn').onclick = $('#stage-more').onclick = () => $('#file-input').click();
+const baseName = n => n.replace(/\.[^.]+$/,'');
+
+async function stageFile(file, existing){
+  const item={file, ok:false, dup:existing.has(file.name), selected:false, name:baseName(file.name)};
+  try{
+    item.buffer = await file.arrayBuffer();
+    const meta = parseFontMeta(item.buffer);
+    if(!meta.valid) throw new Error('not a font');
+    if(meta.name) item.name = meta.name;
+    item.fam = 'ST_'+Math.random().toString(36).slice(2);
+    item.face = new FontFace(item.fam, item.buffer.slice(0));
+    await item.face.load();            // browser itself confirms the font is usable
+    document.fonts.add(item.face);
+    item.ok = true; item.selected = !item.dup;
+  }catch(err){ item.ok=false; console.warn('bad font', file.name, err); }
+  return item;
+}
+$('#file-input').onchange = async e => {
+  const files=[...e.target.files]; e.target.value='';
+  const existing = new Set([...fonts.values()].map(r=>r.fileName));
+  for(const file of files){
+    if(staged.some(s=>s.file.name===file.name && s.file.size===file.size)) continue;
+    staged.push(await stageFile(file, existing)); renderStage();
+  }
+};
+function renderStage(){
+  const box=$('#stage-list'); box.innerHTML='';
+  $('#pick-zone').style.display = staged.length ? 'none':'block';
+  $('#stage-foot').style.display = staged.length ? 'flex':'none';
+  staged.forEach(s=>{
+    const d=document.createElement('div'); d.className='stage-item'+(s.ok?'':' bad');
+    const status = !s.ok ? '<span class="tag-bad">❌ Font ဖိုင်မမှန်ပါ</span>' : s.dup ? '<span class="tag-dup">⚠️ ထည့်ပြီးသား</span>' : '<span class="tag-ok">✅ အသုံးပြုနိုင်သည်</span>';
+    d.innerHTML = `<input type="checkbox" ${s.selected?'checked':''} ${s.ok?'':'disabled'}>
+      <div class="st-sample" style="${s.ok?`font-family:'${s.fam}'`:''}">${s.ok?'Aa ကခ':'?'}</div>
+      <div class="st-info"><div class="st-name">${esc(s.name)}</div><div class="st-meta">${esc(s.file.name)} · ${fmtSize(s.file.size)} · ${status}</div></div>`;
+    d.querySelector('input').onchange = e => { s.selected=e.target.checked; updateSaveBtn(); };
+    box.appendChild(d);
+  });
+  updateSaveBtn();
+}
+function updateSaveBtn(){
+  const n=staged.filter(s=>s.ok&&s.selected).length;
+  $('#stage-save').textContent = `💾 သိမ်းမည် (${n})`;
+  $('#stage-save').disabled = !n; $('#stage-save').style.opacity = n?1:.5;
+}
+async function addRecord(rec){
+  const tx = db.transaction(STORE,'readwrite');
+  const rq = tx.objectStore(STORE).add(rec);
+  const id = await p(rq); await txDone(tx);
+  return id;
+}
+$('#stage-save').onclick = async () => {
+  const picks = staged.filter(s=>s.ok&&s.selected);
+  if(!picks.length) return;
+  if(!db) return showInfo('သိမ်း၍မရပါ','<p>ဤ Browser တွင် သိမ်းဆည်းမှုစနစ် မရပါ။ Private/Incognito mode ကို ပိတ်ပြီး၊ GitHub Pages လင့်ခ်ကို Chrome ဖြင့် ဖွင့်ပါ။</p>');
+  let added=0, lastId=null, failed=[];
+  for(const s of picks){
+    try{ lastId = await addRecord({name:s.name,fileName:s.file.name,buffer:s.buffer,added:Date.now()}); added++; }
+    catch(e){ console.error(e); failed.push(s.name+' ('+(e&&e.name||'error')+')'); }
+  }
+  requestPersist();
+  closeModal();
+  await loadAll();
+  if(failed.length) showInfo('တချို့ သိမ်း၍မရပါ','<p>သိမ်းမရသော ဖောင့်များ:</p><ul>'+failed.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><p>ဖုန်း Storage ပြည့်နေခြင်း ဖြစ်နိုင်ပါသည်။</p>');
+  if(added) toast(`ဖောင့် ${added} ခု သိမ်းပြီးပါပြီ ✅`);
+  if(lastId!=null && fonts.has(lastId)) selectFont(lastId);
+};
+
+/* ================= Backup / Restore ================= */
+const bufToB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
+const b64ToBuf = s => { const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; };
+$('#m-backup').onclick = () => {
+  closeDrawer();
+  if(!fonts.size) return toast('Backup ယူစရာ ဖောင့်မရှိပါ');
+  const data = {app:'font-studio', v:1, fonts:[...fonts.values()].map(r=>({name:r.name,customName:r.customName||null,fileName:r.fileName,data:bufToB64(r.buffer)}))};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const a=document.createElement('a'); a.href=url; a.download='font-studio-backup.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000); toast('Backup ဖိုင် သိမ်းပြီးပါပြီ');
+};
+$('#m-restore').onclick = () => { closeDrawer(); $('#restore-input').click(); };
+$('#restore-input').onchange = async e => {
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    if(data.app!=='font-studio') throw new Error('bad');
+    const existing = new Set([...fonts.values()].map(r=>r.fileName)); let n=0;
+    for(const it of data.fonts){
+      if(existing.has(it.fileName)) continue;
+      await addRecord({name:it.name,customName:it.customName||undefined,fileName:it.fileName,buffer:b64ToBuf(it.data),added:Date.now()}); n++;
+    }
+    await loadAll(); toast(`ဖောင့် ${n} ခု ပြန်ထည့်ပြီးပါပြီ ✅`);
+  }catch(err){ toast('Backup ဖိုင် မမှန်ပါ'); }
+};
+
+/* ================= Install (PWA) ================= */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt=e; });
+window.addEventListener('appinstalled', () => { deferredPrompt=null; toast('Install လုပ်ပြီးပါပြီ ✅'); });
+$('#m-install').onclick = async () => {
+  closeDrawer();
+  if(matchMedia('(display-mode: standalone)').matches || navigator.standalone) return toast('Install လုပ်ပြီးသား ဖြစ်ပါသည်');
+  if(deferredPrompt){ deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch(e){} deferredPrompt=null; return; }
+  showInfo('📲 ဖုန်းထဲ Install လုပ်နည်း',
+   `<p><b>Android (Chrome):</b></p><ol><li>Chrome ထောင့်ရှိ <b>⋮</b> ကိုနှိပ်ပါ</li><li><b>“Install app”</b> သို့မဟုတ် <b>“Add to Home screen”</b> ကိုရွေးပါ</li></ol>
+    <p><b>iPhone (Safari):</b></p><ol><li><b>Share</b> ခလုတ်ကိုနှိပ်ပါ</li><li><b>“Add to Home Screen”</b> ကိုရွေးပါ</li></ol>
+    <p style="color:var(--sub);font-size:12.5px">GitHub Pages လင့် (https://…github.io/…) ကို ဖွင့်ထားမှသာ Install ရပါမည်။ ဖိုင်ကို တိုက်ရိုက်ဖွင့်ရင် မရပါ။</p>`);
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+/* ================= TEXT ART STUDIO ================= */
+const SIZES = {'4:5':[1080,1350],'1:1':[1080,1080],'9:16':[1080,1920],'16:9':[1920,1080]};
+const A_DEF = {
+  text:'မနမ်းရက်ပါ\nပန်းမျက်နှာ ညှိုးမှာစိုး ...', credit:'', fontId:null, preset:'neon',
+  fsize:96, lh:1.75, ls:0, align:'left',
+  fillOn:true, grad:false, fill:'#ffffff', fill2:'#ffd24d', strokeColor:'#ffffff', glowColor:'#ffffff',
+  strokeW:2, glow:14, shadow:0,
+  bgType:'color', bg1:'#000000', bg2:'#241047', dim:0.35, canvas:'4:5', ox:0, oy:0
+};
+const PRESETS = {
+  neon:   {label:'✨ Neon ဖြူ', fillOn:true, grad:false, fill:'#ffffff', strokeColor:'#ffffff', glowColor:'#ffffff', strokeW:2, glow:16, shadow:0, bgType:'color', bg1:'#000000'},
+  hollow: {label:'💗 Neon အတွင်းဗလာ', fillOn:false, grad:false, strokeColor:'#ff4df0', glowColor:'#ff4df0', strokeW:4, glow:38, shadow:0, bgType:'color', bg1:'#07030d'},
+  cyan:   {label:'💠 Cyan Glow', fillOn:true, grad:false, fill:'#e6fbff', strokeColor:'#22d3ee', glowColor:'#22d3ee', strokeW:2, glow:30, shadow:0, bgType:'color', bg1:'#020617'},
+  outline:{label:'🔲 Outline', fillOn:false, grad:false, strokeColor:'#ffffff', glowColor:'#ffffff', strokeW:3, glow:0, shadow:0},
+  solid:  {label:'⬜ အရိုးရိုး', fillOn:true, grad:false, fill:'#ffffff', strokeW:0, glow:0, shadow:0},
+  shadow: {label:'🌑 အရိပ်', fillOn:true, grad:false, fill:'#ffffff', strokeW:0, glow:0, shadow:14, bgType:'gradient', bg1:'#1e293b', bg2:'#0f172a'},
+  gold:   {label:'🥇 Gold', fillOn:true, grad:true, fill:'#fff3b0', fill2:'#f59e0b', strokeColor:'#7a4a00', glowColor:'#ffb700', strokeW:1.5, glow:14, shadow:0, bgType:'color', bg1:'#0b0b0b'}
+};
+let A = Object.assign({}, A_DEF, lsGet('fs_art',{}));
+let bgImg = null;
+const saveA = () => lsSet('fs_art', A);
+const canvas = $('#art-canvas'), ctx = canvas.getContext('2d');
+
+function fillFontSelect(){
+  const sel=$('#a-font'); if(!sel) return;
+  sel.innerHTML = '<option value="">မူလ ဖောင့် (System)</option>' +
+    [...fonts.values()].map(r=>`<option value="${r.id}">${esc(displayName(r))}</option>`).join('');
+  sel.value = (A.fontId!=null && fonts.has(A.fontId)) ? String(A.fontId) : '';
+}
+const rng = [['fsize','px'],['lh',''],['ls','px'],['strokeW','px'],['glow',''],['shadow',''],['dim','']];
+function syncArtControls(){
+  $('#a-text').value=A.text; $('#a-credit').value=A.credit;
+  rng.forEach(([k,u])=>{ $('#a-'+k).value=A[k]; $('#av-'+k).textContent=A[k]+u; });
+  ['fill','fill2','strokeColor','glowColor','bg1','bg2'].forEach(k=>$('#a-'+k).value=A[k]);
+  $('#a-fillOn').checked=A.fillOn; $('#a-grad').checked=A.grad; $('#a-canvas').value=A.canvas;
+  document.querySelectorAll('#a-align button').forEach(b=>b.classList.toggle('on',b.dataset.v===A.align));
+  document.querySelectorAll('#a-bgType button').forEach(b=>b.classList.toggle('on',b.dataset.v===A.bgType));
+  document.querySelectorAll('#a-presets .chip').forEach(c=>c.classList.toggle('on',c.dataset.k===A.preset));
+  const sel=$('#a-font'); sel.value=(A.fontId!=null&&fonts.has(A.fontId))?String(A.fontId):'';
+}
+function buildPresets(){
+  const box=$('#a-presets');
+  Object.entries(PRESETS).forEach(([k,v])=>{
+    const b=document.createElement('button'); b.className='chip'; b.dataset.k=k; b.textContent=v.label;
+    b.onclick=()=>{ const {label,...vals}=v; Object.assign(A,vals,{preset:k}); saveA(); syncArtControls(); renderArt(); };
+    box.appendChild(b);
+  });
+}
+buildPresets();
+function resetArt(){ A=Object.assign({},A_DEF); bgImg=null; saveA(); syncArtControls(); renderArt(); }
+$('#a-reset').onclick = () => { resetArt(); toast('Reset လုပ်ပြီးပါပြီ'); };
+$('#a-center').onclick = () => { A.ox=0; A.oy=0; saveA(); renderArt(); };
+
+// bind controls
+$('#a-text').oninput = e => { A.text=e.target.value; saveA(); renderArt(); };
+$('#a-credit').oninput = e => { A.credit=e.target.value; saveA(); renderArt(); };
+$('#a-font').onchange = e => { A.fontId = e.target.value?+e.target.value:null; saveA(); renderArt(); };
+rng.forEach(([k,u])=>{ $('#a-'+k).oninput = e => { A[k]=+e.target.value; $('#av-'+k).textContent=A[k]+u; A.preset='custom'; saveA(); renderArt(); }; });
+['fill','fill2','strokeColor','glowColor','bg1','bg2'].forEach(k=>{ $('#a-'+k).oninput = e => { A[k]=e.target.value; saveA(); renderArt(); }; });
+$('#a-fillOn').onchange = e => { A.fillOn=e.target.checked; saveA(); renderArt(); };
+$('#a-grad').onchange = e => { A.grad=e.target.checked; saveA(); renderArt(); };
+$('#a-canvas').onchange = e => { A.canvas=e.target.value; saveA(); renderArt(); };
+document.querySelectorAll('#a-align button').forEach(b=>b.onclick=()=>{ A.align=b.dataset.v; saveA(); syncArtControls(); renderArt(); });
+document.querySelectorAll('#a-bgType button').forEach(b=>b.onclick=()=>{ A.bgType=b.dataset.v; if(A.bgType==='image'&&!bgImg) $('#img-input').click(); saveA(); syncArtControls(); renderArt(); });
+$('#a-pickimg').onclick = () => $('#img-input').click();
+$('#a-rmimg').onclick = () => { bgImg=null; if(A.bgType==='image'){ A.bgType='color'; saveA(); syncArtControls(); } renderArt(); };
+$('#img-input').onchange = e => {
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const img=new Image(); const url=URL.createObjectURL(f);
+  img.onload=()=>{ bgImg=img; A.bgType='image'; saveA(); syncArtControls(); renderArt(); };
+  img.onerror=()=>toast('ပုံဖွင့်၍မရပါ'); img.src=url;
+};
+
+// rendering
+let rendering=false, pending=false;
+async function renderArt(){
+  if(rendering){ pending=true; return; }
+  rendering=true;
+  try{
+    do{ pending=false; await drawArt(); }while(pending);
+  }finally{ rendering=false; }
+}
+async function drawArt(){
+  const [w,h]=SIZES[A.canvas]||SIZES['4:5'];
+  if(canvas.width!==w||canvas.height!==h){ canvas.width=w; canvas.height=h; }
+  // background
+  if(A.bgType==='image' && bgImg){
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,w,h);
+    const r=Math.max(w/bgImg.width,h/bgImg.height), iw=bgImg.width*r, ih=bgImg.height*r;
+    ctx.drawImage(bgImg,(w-iw)/2,(h-ih)/2,iw,ih);
+    if(A.dim>0){ ctx.fillStyle=`rgba(0,0,0,${A.dim})`; ctx.fillRect(0,0,w,h); }
+  } else if(A.bgType==='gradient'){
+    const g=ctx.createLinearGradient(0,0,w,h); g.addColorStop(0,A.bg1); g.addColorStop(1,A.bg2); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  } else { ctx.fillStyle=A.bg1; ctx.fillRect(0,0,w,h); }
+
+  const fam = (A.fontId!=null && fonts.has(A.fontId)) ? `"${famOf(A.fontId)}"` : `system-ui, "Noto Sans Myanmar", "Myanmar Text", sans-serif`;
+  const font = `${A.fsize}px ${fam}`;
+  try{ await document.fonts.load(font, A.text||'A'); }catch(e){}
+  ctx.font=font; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.miterLimit=2;
+  if('letterSpacing' in ctx) ctx.letterSpacing=A.ls+'px';
+
+  const lines=(A.text||'').split('\n'), lh=A.fsize*A.lh, total=lines.length*lh;
+  const pad=w*0.1;
+  let x, align=A.align;
+  if(align==='left') x=pad; else if(align==='right') x=w-pad; else x=w/2;
+  x+=A.ox*w;
+  const top=h/2+A.oy*h-total/2;
+  ctx.textAlign=align;
+  const gradBox=[pad, top, w-pad, top+total];
+  lines.forEach((ln,i)=>paintLine(ln,x,top+lh*i+lh/2,gradBox));
+
+  if(A.credit){
+    const cs=Math.max(28,A.fsize*0.42);
+    ctx.font=`${cs}px ${fam}`; ctx.textAlign='right';
+    paintLine(A.credit, w-pad*0.8, h-pad*0.9, [pad,h-pad-cs,w-pad,h-pad+cs]);
+  }
+}
+function paintLine(t,x,y,box){
+  if(!t) return;
+  const sw=A.strokeW;
+  ctx.save();
+  // glow pass (twice for intensity)
+  if(A.glow>0){
+    ctx.shadowColor=A.glowColor; ctx.shadowBlur=A.glow;
+    for(let i=0;i<2;i++){
+      if(A.fillOn){ ctx.fillStyle=fillStyle(box); ctx.fillText(t,x,y); }
+      if(sw>0 || !A.fillOn){ ctx.lineWidth=Math.max(sw,2); ctx.strokeStyle=A.strokeColor; ctx.strokeText(t,x,y); }
+    }
+    ctx.shadowBlur=0; ctx.shadowColor='transparent';
+  }
+  if(A.shadow>0){
+    ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=A.shadow*1.2; ctx.shadowOffsetX=A.shadow*.4; ctx.shadowOffsetY=A.shadow*.5;
+  }
+  if(A.fillOn){ ctx.fillStyle=fillStyle(box); ctx.fillText(t,x,y); }
+  ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetX=0; ctx.shadowOffsetY=0;
+  if(sw>0){ ctx.lineWidth=sw; ctx.strokeStyle=A.strokeColor; ctx.strokeText(t,x,y); }
+  ctx.restore();
+}
+function fillStyle(box){
+  if(!A.grad) return A.fill;
+  const g=ctx.createLinearGradient(0,box[1],0,box[3]); g.addColorStop(0,A.fill); g.addColorStop(1,A.fill2); return g;
+}
+
+// drag to move
+let drag=null, raf=0;
+canvas.addEventListener('pointerdown', e=>{ drag={x:e.clientX,y:e.clientY,ox:A.ox,oy:A.oy}; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
+canvas.addEventListener('pointermove', e=>{
+  if(!drag) return;
+  const r=canvas.getBoundingClientRect();
+  A.ox = drag.ox + (e.clientX-drag.x)/r.width;
+  A.oy = drag.oy + (e.clientY-drag.y)/r.height;
+  if(!raf) raf=requestAnimationFrame(()=>{ raf=0; renderArt(); });
+});
+const endDrag = () => { if(drag){ drag=null; canvas.classList.remove('drag'); saveA(); } };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+
+// export
+const canvasBlob = () => new Promise(res=>canvas.toBlob(res,'image/png'));
+$('#a-dl').onclick = async () => {
+  await renderArt();
+  const b=await canvasBlob(); if(!b) return toast('ပုံထုတ်၍မရပါ');
+  const url=URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download='text-art-'+Date.now()+'.png';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000); toast('PNG သိမ်းပြီးပါပြီ ✅');
+};
+$('#a-share').onclick = async () => {
+  await renderArt();
+  const b=await canvasBlob(); if(!b) return;
+  const file=new File([b],'text-art.png',{type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); }catch(e){} }
+  else { $('#a-dl').click(); }
+};
+
+/* ================= Init ================= */
+(async function init(){
+  syncControls(); applyPreview(); fillFontSelect(); syncArtControls();
+  try{
+    db = await openDB(); dbOK=true;
+    requestPersist();
+    await loadAll();
+  }catch(e){
+    console.error(e);
+    $('#font-list').innerHTML='<div class="empty">⚠️ သိမ်းဆည်းမှု စနစ်ဖွင့်မရပါ။<br>Private/Incognito mode ကိုပိတ်ပြီး Chrome ဖြင့် https လင့်ကို ဖွင့်ပါ။</div>';
+  }
+})();
+</script>
+</body>
+</html>
